@@ -28,6 +28,7 @@
 | 🖥 | **Screen Recording** | Records the full screen or a selected area to HEVC `.mov`, with system audio, microphone, cursor and click highlighting. |
 | 🪟 | **Window Recording** | Records a single window or a whole app (picked with the macOS system picker), with the same options. |
 | 🎙 | **Audio Recording** | Records system audio, the microphone, or both (mixed into one track) to AAC `.m4a`. |
+| 🛡 | **WireGuard** | Imports WireGuard profiles (`.conf` or `.zip`) and brings tunnels up/down with `wg-quick`. Can be turned off in settings. |
 
 The UI is currently in Russian.
 
@@ -40,6 +41,8 @@ The UI is currently in Russian.
 - **Area recording:** drag across the screen; Esc or right-click cancels.
 - **Window recording:** the macOS picker opens — click the window you want.
 - **Stop a recording** with the card's switch or the system recording indicator in the menu bar. The finished file is revealed in Finder.
+
+- **WireGuard:** import profiles with *Import…* or by dropping `.conf`/`.zip` files onto the card. Click a profile to connect (switching profiles drops the current tunnel first); the switch reconnects the last one. Connecting and disconnecting ask for an administrator password, since `wg-quick` runs as root — or turn on *WireGuard without password* in settings ⚙︎ (asks once; see [ARCHITECTURE](docs/ARCHITECTURE.md#wireguard) for what it installs). While connected, the expanded card shows traffic and speed, the last handshake and the server address. Profiles marked ⚠︎ contain `PreUp`/`PostUp`/`PreDown`/`PostDown` commands, which also run as root — import only configs you trust. The tunnel stays up after you quit the app. If you don't need VPN, turn off *WireGuard module* in settings ⚙︎.
 
 Recordings are saved to `~/Movies/Mac Toolbox` (video) and `~/Music/Mac Toolbox` (audio); both folders are one click away in the settings menu.
 
@@ -58,6 +61,7 @@ The build is universal — it runs on both Apple Silicon and Intel Macs.
 ## Requirements
 
 - macOS 15 Sequoia or later
+- For WireGuard: [Homebrew](https://brew.sh) and `brew install wireguard-tools` (the card offers to install it)
 - To build: Xcode 26+ and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
 
 ## Building from source

@@ -1,11 +1,13 @@
 import SwiftUI
 
 /// Иконка в меню-баре: отражает активный инструмент и (опционально) показывает отсчёт.
-/// Приоритет: идущая запись, затем таймер сна (ведёт к действию), затем «Не засыпать».
+/// Приоритет: идущая запись, затем таймер сна (ведёт к действию), затем «Не засыпать»,
+/// затем поднятый туннель WireGuard (без текста — это не отсчёт).
 struct MenuBarLabel: View {
     private let preventSleep = PreventSleep.shared
     private let sleepTimer = SleepTimer.shared
     private let audioRecorder = AudioRecorder.shared
+    private let wireGuard = WireGuard.shared
     @AppStorage("ui.showCountdown") private var showCountdown = true
 
     var body: some View {
@@ -32,6 +34,9 @@ struct MenuBarLabel: View {
         }
         if preventSleep.isActive {
             return ("prevent-sleep", preventSleep.remainingMinutes.map { DurationFormat.compact(minutes: $0) })
+        }
+        if wireGuard.isEnabled, wireGuard.phase == .connected {
+            return ("wireguard", nil)
         }
         return ("toolbox", nil)
     }

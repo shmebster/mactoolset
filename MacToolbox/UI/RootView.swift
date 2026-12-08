@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct RootView: View {
+    private let wireGuard = WireGuard.shared
+
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
@@ -21,6 +23,9 @@ struct RootView: View {
                 ScreenRecorderView()
                 WindowRecorderView()
                 AudioRecorderView()
+                if wireGuard.isEnabled {
+                    WireGuardView()
+                }
             }
             .padding(10)
         }
@@ -37,6 +42,17 @@ private struct SettingsMenu: View {
         Menu {
             Toggle("Запускать при входе", isOn: $launchAtLogin)
             Toggle("Обратный отсчёт в меню-баре", isOn: $showCountdown)
+            Toggle("Модуль WireGuard", isOn: Binding(
+                get: { WireGuard.shared.isEnabled },
+                set: { WireGuard.shared.setEnabled($0) }
+            ))
+            if WireGuard.shared.isEnabled, case .ready = WireGuard.shared.tools {
+                Toggle("WireGuard без пароля", isOn: Binding(
+                    get: { WireGuard.shared.helper != .notInstalled },
+                    set: { $0 ? WireGuardView.confirmInstallHelper() : WireGuard.shared.uninstallHelper() }
+                ))
+                .disabled(WireGuard.shared.isHelperBusy)
+            }
             Button("Открыть папку видеозаписей") { NSWorkspace.shared.open(Recordings.videoFolder) }
             Button("Открыть папку аудиозаписей") { NSWorkspace.shared.open(Recordings.audioFolder) }
             Divider()
