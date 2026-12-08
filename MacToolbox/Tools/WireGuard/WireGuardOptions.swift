@@ -2,72 +2,57 @@ import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-struct WireGuardView: View {
+/// Оборот панели для WireGuard: статистика, профили, импорт и установка wireguard-tools.
+struct WireGuardOptions: View {
     private let model = WireGuard.shared
-    @AppStorage("ui.expanded.wireguard") private var isExpanded = false
+    let done: @MainActor () -> Void
     @State private var isDropTargeted = false
     @AppStorage("ui.wireguard.passwordlessOfferDismissed") private var offerDismissed = false
 
-    private let tint = Color.teal
+    private let tint = Tool.wireGuard.tint
 
     var body: some View {
-        ToolCard(
-            icon: "wireguard",
-            tint: tint,
-            title: "WireGuard",
-            status: status,
-            isActive: model.isActive,
-            isToggleEnabled: isToggleEnabled,
-            onToggle: { model.toggle() },
-            isExpanded: $isExpanded
-        ) {
-            VStack(alignment: .leading, spacing: 10) {
-                switch model.tools {
-                case .ready:
-                    profileList
-                case .noTools(let brew):
-                    InstallHint(
-                        text: "Для VPN нужен wireguard-tools из Homebrew.",
-                        button: "Установить через Homebrew",
-                        tint: tint,
-                        action: { WgQuick.installTools(brew: brew) },
-                        recheck: model.refresh
-                    )
-                case .noBrew:
-                    InstallHint(
-                        text: "Для VPN нужен wireguard-tools, а он ставится через Homebrew. Установите Homebrew, затем вернитесь сюда.",
-                        button: "Установить Homebrew",
-                        tint: tint,
-                        action: WgQuick.openHomebrewSite,
-                        recheck: model.refresh
-                    )
-                }
-
-                if let error = model.errorMessage {
-                    Text(error)
-                        .foregroundStyle(.red)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+        VStack(alignment: .leading, spacing: 10) {
+            switch model.tools {
+            case .ready:
+                profileList
+            case .noTools(let brew):
+                InstallHint(
+                    text: "Для VPN нужен wireguard-tools из Homebrew.",
+                    button: "Установить через Homebrew",
+                    tint: tint,
+                    action: { WgQuick.installTools(brew: brew) },
+                    recheck: model.refresh
+                )
+            case .noBrew:
+                InstallHint(
+                    text: "Для VPN нужен wireguard-tools, а он ставится через Homebrew. Установите Homebrew, затем вернитесь сюда.",
+                    button: "Установить Homebrew",
+                    tint: tint,
+                    action: WgQuick.openHomebrewSite,
+                    recheck: model.refresh
+                )
             }
-            .font(.system(size: 12))
+
+            if let error = model.errorMessage {
+                Text(error)
+                    .foregroundStyle(.red)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
+        .padding(6)
         .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .strokeBorder(tint, style: StrokeStyle(lineWidth: 1.5, dash: [5, 3]))
                 .opacity(isDropTargeted ? 1 : 0)
         )
+        .padding(-6)
         .dropDestination(for: URL.self) { urls, _ in
             let files = urls.filter { ["conf", "zip"].contains($0.pathExtension.lowercased()) }
             guard !files.isEmpty else { return false }
             model.importFiles(files)
-            isExpanded = true
             return true
         } isTargeted: { isDropTargeted = $0 }
-        .onAppear {
-            model.refresh()
-            model.isPanelVisible = true
-        }
-        .onDisappear { model.isPanelVisible = false }
     }
 
     @ViewBuilder
@@ -98,7 +83,7 @@ struct WireGuardView: View {
         }
 
         if model.profiles.isEmpty {
-            Text("Импортируйте конфиг .conf или архив .zip — кнопкой ниже или перетащив файлы на карточку.")
+            Text("Импортируйте конфиг .conf или архив .zip — кнопкой ниже или перетащив файлы сюда.")
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         } else {
@@ -109,7 +94,10 @@ struct WireGuardView: View {
                         tint: tint,
                         isActive: model.activeProfile == profile.name && model.isActive,
                         isDefault: model.defaultProfile == profile.name,
-                        connect: { model.connect(profile.name) },
+                        connect: {
+                            model.connect(profile.name)
+                            done()
+                        },
                         delete: { confirmDelete(profile.name) }
                     )
                     .disabled(model.isBusy)
@@ -126,28 +114,6 @@ struct WireGuardView: View {
             .disabled(model.profiles.isEmpty)
         }
         .controlSize(.small)
-    }
-
-    private var isToggleEnabled: Bool {
-        guard case .ready = model.tools, !model.isBusy else { return false }
-        return model.isActive || model.defaultProfile != nil
-    }
-
-    private var status: String {
-        switch model.phase {
-        case .connecting:
-            return "Подключение…"
-        case .disconnecting:
-            return "Отключение…"
-        case .connected:
-            let elapsed = DurationFormat.countdown(model.elapsed ?? 0)
-            return "Подключено · \(model.activeProfile ?? "") · \(elapsed)"
-        case .idle:
-            guard case .ready = model.tools else { return "Нужен wireguard-tools" }
-            if model.errorMessage != nil { return "Ошибка — подробности ниже" }
-            guard let name = model.defaultProfile else { return "Нет профилей" }
-            return "По умолчанию: \(name)"
-        }
     }
 
     private func pickFiles() {
@@ -240,8 +206,8 @@ private struct ConnectionStats: View {
     var body: some View {
         Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 4) {
             if let traffic = model.traffic {
-                row("↓ Получено", "\(Self.bytes(traffic.received)) · \(Self.rate(traffic.receiveRate))")
-                row("↑ Отправлено", "\(Self.bytes(traffic.sent)) · \(Self.rate(traffic.sendRate))")
+                row("↓ Получено", "\(ByteFormat.bytes(traffic.received)) · \(ByteFormat.rate(traffic.receiveRate))")
+                row("↑ Отправлено", "\(ByteFormat.bytes(traffic.sent)) · \(ByteFormat.rate(traffic.sendRate))")
             }
             if let stats = model.peerStats {
                 row("Рукопожатие", stats.latestHandshake.map { Self.ago($0, now: model.now) } ?? "ещё не было")
@@ -263,14 +229,6 @@ private struct ConnectionStats: View {
                 .truncationMode(.middle)
                 .textSelection(.enabled)
         }
-    }
-
-    private static func bytes(_ value: UInt64) -> String {
-        ByteCountFormatter.string(fromByteCount: Int64(clamping: value), countStyle: .file)
-    }
-
-    private static func rate(_ value: Double) -> String {
-        "\(ByteCountFormatter.string(fromByteCount: Int64(value), countStyle: .file))/с"
     }
 
     private static func ago(_ date: Date, now: Date) -> String {

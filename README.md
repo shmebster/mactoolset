@@ -34,15 +34,17 @@ The UI is currently in Russian.
 
 ### Usage
 
-- **The switch** on a card starts the tool with your *last* settings — the last duration, the last recording mode.
-- **Click a card** to expand it and pick an exact duration, mode or source; picking one starts the tool right away and becomes the new default. The default option is outlined, the active one is filled.
+- **Click a tile** to start the tool with your *last* settings — the last duration, the last recording mode, the last VPN profile (shown under the tile's name).
+- **Hold a tile** (about 0.3 s) or click its **⋯** to flip the panel and see every option for that tool. Picking one starts the tool right away, becomes the new default and flips the panel back. The default option is outlined, the active one is filled.
+- **Scroll over a tile** (mouse wheel or trackpad) to step its default option to the previous or next one — duration, recording mode, audio source, VPN profile — without starting anything.
+- **Running tools** move to the top as cards with the time left or elapsed, a ⋯ button (options) and a stop button. Prevent Sleep and Sleep Timer can be extended right there; WireGuard shows its speed and traffic.
 - Only one screen or window recording runs at a time.
 - **The menu bar icon** shows what's running: toolbox — nothing, cup — Prevent Sleep, moon — Sleep Timer, dot — recording. Next to it you see the time left (timers, in minutes) or the elapsed time (recordings). You can turn this off in settings ⚙︎.
 - **Area recording:** drag across the screen; Esc or right-click cancels.
 - **Window recording:** the macOS picker opens — click the window you want.
-- **Stop a recording** with the card's switch or the system recording indicator in the menu bar. The finished file is revealed in Finder.
+- **Stop a recording** with its stop button or the system recording indicator in the menu bar. The finished file is revealed in Finder.
 
-- **WireGuard:** import profiles with *Import…* or by dropping `.conf`/`.zip` files onto the card. Click a profile to connect (switching profiles drops the current tunnel first); the switch reconnects the last one. Connecting and disconnecting ask for an administrator password, since `wg-quick` runs as root — or turn on *WireGuard without password* in settings ⚙︎ (asks once; see [ARCHITECTURE](docs/ARCHITECTURE.md#wireguard) for what it installs). While connected, the expanded card shows traffic and speed, the last handshake and the server address. Profiles marked ⚠︎ contain `PreUp`/`PostUp`/`PreDown`/`PostDown` commands, which also run as root — import only configs you trust. The tunnel stays up after you quit the app. If you don't need VPN, turn off *WireGuard module* in settings ⚙︎.
+- **WireGuard:** import profiles with *Import…* or by dropping `.conf`/`.zip` files onto the WireGuard options (hold the tile or click ⋯). Click a profile to connect (switching profiles drops the current tunnel first); clicking the tile reconnects the last one. Connecting and disconnecting ask for an administrator password, since `wg-quick` runs as root — or turn on *WireGuard without password* in settings ⚙︎ (asks once; see [ARCHITECTURE](docs/ARCHITECTURE.md#wireguard) for what it installs). While connected, the options side shows traffic and speed, the last handshake and the server address. Profiles marked ⚠︎ contain `PreUp`/`PostUp`/`PreDown`/`PostDown` commands, which also run as root — import only configs you trust. The tunnel stays up after you quit the app. If you don't need VPN, turn off *WireGuard module* in settings ⚙︎.
 
 Recordings are saved to `~/Movies/Mac Toolbox` (video) and `~/Music/Mac Toolbox` (audio); both folders are one click away in the settings menu.
 

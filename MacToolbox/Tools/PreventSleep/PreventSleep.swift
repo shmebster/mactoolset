@@ -60,6 +60,13 @@ final class PreventSleep {
         }
     }
 
+    /// Продлевает идущую сессию; у бессрочной продлевать нечего.
+    func extend(minutes: Int) {
+        guard let endDate else { return }
+        self.endDate = endDate.addingTimeInterval(TimeInterval(minutes * 60))
+        updateRemaining()
+    }
+
     func stop() {
         guard isActive else { return }
         ticker.stop()

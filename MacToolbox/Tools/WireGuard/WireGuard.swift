@@ -90,7 +90,10 @@ final class WireGuard {
     func refresh() {
         profiles = WireGuardStore.list()
         tools = WgQuick.locate()
-        Task { helper = await WgQuick.helperState() }
+        Task {
+            helper = await WgQuick.helperState()
+            updatePeerStats()
+        }
         guard !isBusy else { return }
         syncWithSession()
     }
