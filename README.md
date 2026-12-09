@@ -16,7 +16,8 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/panel.png" width="340" alt="Mac Toolbox panel">
+  <img src="docs/images/panel.png" width="340" align="top" alt="Mac Toolbox panel: running tools and launch tiles">
+  <img src="docs/images/panel-options.png" width="340" align="top" alt="Mac Toolbox panel flipped to Sleep Timer options">
 </p>
 
 ## Tools
