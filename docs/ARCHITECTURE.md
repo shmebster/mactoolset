@@ -22,6 +22,7 @@ MacToolbox/
 │   ├── ScreenRecorder/          «Запись экрана» и «Запись окна»: SCStream + SCRecordingOutput
 │   ├── AudioRecorder/           SCStream (audio-only) → .caf → сведение в .m4a
 │   ├── Eyedropper/              NSColorSampler → буфер обмена в HEX/RGB/HSL/SwiftUI
+│   ├── NetworkShares/           автоподключение SMB/AFP/NFS через NetFS, ping, подъём WireGuard
 │   └── WireGuard/               профили, импорт .conf/.zip, wg-quick от root
 ├── UI/
 │   ├── RootView.swift           лицевая сторона, переворот панели, меню настроек
@@ -146,6 +147,21 @@ MacToolbox/
 Дедлайн хранится как `Date`, а `Ticker` раз в секунду сверяет его с текущим временем,
 поэтому отсчёт остаётся точным даже после пробуждения или «заморозки» процесса. Действия:
 `pmset sleepnow`, `pmset displaysleepnow` и `tell application "System Events" to shut down`.
+
+### Сетевые папки
+Список папок (`NetworkShare`: URL и необязательный профиль WireGuard) хранится в `UserDefaults`
+как JSON, переключатель — `shares.enabled`; `NetworkShares.resume()` при запуске приложения
+продолжает работу. Пока включено, цикл раз в 60 с и `NSWorkspace.didWakeNotification`
+(через 5 с) проверяют папки по очереди:
+
+1. Уже подключена? Сравниваются сервер и путь из `volumeURLForRemountingKey` всех томов,
+   без учёта пользователя и регистра.
+2. Сервер отвечает? `/sbin/ping -c 1 -t 2` (ICMP без root).
+3. Если нет и у папки задан профиль — `WireGuard.connect`, ожидание фазы (до 2 минут — ввод
+   пароля), повторный ping. Чужой поднятый туннель не переключается; после неудачи фоновые
+   попытки для профиля откладываются на 10 минут.
+4. `NetFSMountURLSync` в `/Volumes`. Фоном — `kNAUIOptionNoUI` (пароль только из связки
+   ключей), по клику на папку и «Проверить сейчас» — `kNAUIOptionAllowUI`.
 
 ### Пипетка
 `NSColorSampler` показывает системную лупу и не требует разрешения на запись экрана. Перед

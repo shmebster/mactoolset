@@ -149,6 +149,9 @@
         }
       }
     },
+    "+ %@": {
+      "shouldTranslate": false
+    },
     "+%@": {
       "shouldTranslate": false
     },
@@ -211,6 +214,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "WireGuard without password"
+          }
+        }
+      }
+    },
+    "WireGuard занят профилем %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WireGuard is busy with profile %@"
+          }
+        }
+      }
+    },
+    "smb://сервер/папка": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "smb://server/share"
           }
         }
       }
@@ -437,6 +460,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "The VPN needs wireguard-tools, which is installed with Homebrew. Install Homebrew, then come back here."
+          }
+        }
+      }
+    },
+    "Добавить": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add"
+          }
+        }
+      }
+    },
+    "Добавьте сетевую папку. Пока переключатель включён, Mac Toolbox подключает её раз в минуту и после сна; пароль берётся из связки ключей.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a network share. While the switch is on, Mac Toolbox mounts it every minute and after sleep; the password comes from the keychain."
+          }
+        }
+      }
+    },
+    "Если сервер не отвечает": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If the server doesn’t respond"
+          }
+        }
+      }
+    },
+    "Если сервер не отвечает, поднимается WireGuard %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If the server doesn’t respond, WireGuard %@ is brought up"
+          }
+        }
+      }
+    },
+    "Если сервер не отвечает:": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If the server doesn’t respond:"
           }
         }
       }
@@ -771,6 +844,16 @@
         }
       }
     },
+    "Нужен адрес вида smb://сервер/папка, afp://… или nfs://…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter an address like smb://server/share, afp://… or nfs://…"
+          }
+        }
+      }
+    },
     "Оба": {
       "localizations": {
         "en": {
@@ -861,6 +944,16 @@
         }
       }
     },
+    "Открыть в Finder": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open in Finder"
+          }
+        }
+      }
+    },
     "Открыть папку аудиозаписей": {
       "localizations": {
         "en": {
@@ -917,6 +1010,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Profiles Folder"
+          }
+        }
+      }
+    },
+    "Папки": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shares"
           }
         }
       }
@@ -1031,12 +1134,42 @@
         }
       }
     },
+    "Проверено %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checked at %@"
+          }
+        }
+      }
+    },
+    "Проверить сейчас": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check Now"
+          }
+        }
+      }
+    },
     "Проверить снова": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Check Again"
+          }
+        }
+      }
+    },
+    "Проверка…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking…"
           }
         }
       }
@@ -1077,6 +1210,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Server"
+          }
+        }
+      }
+    },
+    "Сетевые папки": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Network Shares"
           }
         }
       }
@@ -1201,6 +1344,16 @@
         }
       }
     },
+    "Уже подключены — добавить?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already mounted — add?"
+          }
+        }
+      }
+    },
     "Установить": {
       "localizations": {
         "en": {
@@ -1287,6 +1440,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "pick a window"
+          }
+        }
+      }
+    },
+    "добавьте сетевую папку": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "add a network share"
+          }
+        }
+      }
+    },
+    "есть недоступные папки": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "some shares are unavailable"
           }
         }
       }
@@ -1391,12 +1564,52 @@
         }
       }
     },
+    "неверный адрес": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "invalid address"
+          }
+        }
+      }
+    },
+    "нет папок": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no shares"
+          }
+        }
+      }
+    },
     "нет профилей": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "no profiles"
+          }
+        }
+      }
+    },
+    "ничего не делать": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "do nothing"
+          }
+        }
+      }
+    },
+    "нужен пароль — кликните, чтобы ввести": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "password needed — click to enter it"
           }
         }
       }
@@ -1451,12 +1664,42 @@
         }
       }
     },
+    "ошибка подключения (%d)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "connection error (%d)"
+          }
+        }
+      }
+    },
     "ошибка — подробности ниже": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "error — see details below"
+          }
+        }
+      }
+    },
+    "папка не найдена на сервере": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "share not found on the server"
+          }
+        }
+      }
+    },
+    "папок: %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "shares: %lld"
           }
         }
       }
@@ -1487,6 +1730,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "connecting…"
+          }
+        }
+      }
+    },
+    "подключено %lld из %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld of %lld mounted"
+          }
+        }
+      }
+    },
+    "поднимаю WireGuard %@…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bringing up WireGuard %@…"
+          }
+        }
+      }
+    },
+    "поднять WireGuard %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bring up WireGuard %@"
           }
         }
       }
@@ -1541,12 +1814,42 @@
         }
       }
     },
+    "проверка…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "checking…"
+          }
+        }
+      }
+    },
     "работает · %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "running · %@"
+          }
+        }
+      }
+    },
+    "сервер не отвечает": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "server not responding"
+          }
+        }
+      }
+    },
+    "сервер не отвечает на ping": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "server doesn’t respond to ping"
           }
         }
       }

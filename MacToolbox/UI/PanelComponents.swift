@@ -302,6 +302,15 @@ struct RunningRow: View {
                     Spacer(minLength: 0)
                 }
             }
+        case .networkShares:
+            let model = NetworkShares.shared
+            HStack(spacing: 6) {
+                Button(model.isChecking ? String(localized: "Проверка…") : String(localized: "Проверить сейчас")) {
+                    model.checkNow()
+                }
+                .buttonStyle(ChipStyle(tint: tool.tint, isActive: false, isDefault: false))
+                .disabled(model.isChecking)
+            }
         case .screenRecorder, .windowRecorder, .audioRecorder, .eyedropper:
             EmptyView()
         }

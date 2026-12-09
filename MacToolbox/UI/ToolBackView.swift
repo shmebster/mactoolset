@@ -78,6 +78,7 @@ struct ToolBackView: View {
         case .windowRecorder: WindowRecorderOptions()
         case .audioRecorder: AudioRecorderOptions(done: close)
         case .eyedropper: EyedropperOptions()
+        case .networkShares: NetworkSharesOptions()
         case .wireGuard: WireGuardOptions(done: close)
         }
     }

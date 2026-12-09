@@ -3,7 +3,7 @@ import SwiftUI
 /// Инструмент глазами панели: как его показать плиткой или строкой и как запустить.
 /// Состояние и настройки живут в моделях (`PreventSleep.shared` и т.д.), здесь только адаптер.
 enum Tool: String, CaseIterable, Identifiable {
-    case preventSleep, sleepTimer, screenRecorder, windowRecorder, audioRecorder, eyedropper, wireGuard
+    case preventSleep, sleepTimer, screenRecorder, windowRecorder, audioRecorder, eyedropper, networkShares, wireGuard
 
     var id: Self { self }
 
@@ -15,6 +15,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .windowRecorder: String(localized: "Запись окна")
         case .audioRecorder: String(localized: "Запись звука")
         case .eyedropper: String(localized: "Пипетка")
+        case .networkShares: String(localized: "Сетевые папки")
         case .wireGuard: "WireGuard"
         }
     }
@@ -25,6 +26,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .screenRecorder: String(localized: "tile.screen", defaultValue: "Экран")
         case .windowRecorder: String(localized: "Окно")
         case .audioRecorder: String(localized: "Звук")
+        case .networkShares: String(localized: "Папки")
         default: title
         }
     }
@@ -37,6 +39,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .windowRecorder: "window-record"
         case .audioRecorder: "audio-record"
         case .eyedropper: "eyedropper"
+        case .networkShares: "network-share"
         case .wireGuard: "wireguard"
         }
     }
@@ -49,6 +52,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .windowRecorder: .blue
         case .audioRecorder: .pink
         case .eyedropper: .purple
+        case .networkShares: .green
         case .wireGuard: .teal
         }
     }
@@ -59,6 +63,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .sleepTimer: String(localized: "Запустить")
         case .screenRecorder, .windowRecorder, .audioRecorder: String(localized: "Записать")
         case .eyedropper: String(localized: "Взять цвет")
+        case .networkShares: String(localized: "Включить")
         case .wireGuard: String(localized: "Подключить")
         }
     }
@@ -69,6 +74,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .sleepTimer: String(localized: "Отменить")
         case .screenRecorder, .windowRecorder, .audioRecorder: String(localized: "Остановить")
         case .eyedropper: String(localized: "Отмена")
+        case .networkShares: String(localized: "Выключить")
         case .wireGuard: String(localized: "Отключить")
         }
     }
@@ -105,6 +111,7 @@ extension Tool {
         case .screenRecorder, .windowRecorder: recorder?.isActive ?? false
         case .audioRecorder: AudioRecorder.shared.isActive
         case .eyedropper: false
+        case .networkShares: NetworkShares.shared.isEnabled
         case .wireGuard: WireGuard.shared.phase != .idle
         }
     }
@@ -115,6 +122,8 @@ extension Tool {
             return PreventSleep.shared.startBlocker == nil ? .ready : .needsSetup
         case .sleepTimer, .audioRecorder, .eyedropper:
             return .ready
+        case .networkShares:
+            return NetworkShares.shared.shares.isEmpty ? .needsSetup : .ready
         case .screenRecorder, .windowRecorder:
             return recorder?.isBlocked == true ? .blocked : .ready
         case .wireGuard:
@@ -128,6 +137,7 @@ extension Tool {
     var setupHint: String {
         switch self {
         case .preventSleep: PreventSleep.shared.startBlocker ?? String(localized: "нужна настройка")
+        case .networkShares: String(localized: "добавьте сетевую папку")
         default: String(localized: "нужна настройка")
         }
     }
@@ -135,7 +145,7 @@ extension Tool {
     /// Можно ли сейчас остановить (запись сохраняется, туннель в процессе подключения — нельзя).
     var canStop: Bool {
         switch self {
-        case .preventSleep, .sleepTimer: true
+        case .preventSleep, .sleepTimer, .networkShares: true
         case .eyedropper: false
         case .screenRecorder, .windowRecorder: recorder?.phase == .recording
         case .audioRecorder: AudioRecorder.shared.phase == .recording
@@ -146,6 +156,7 @@ extension Tool {
     var hasError: Bool {
         switch self {
         case .preventSleep, .sleepTimer, .eyedropper: false
+        case .networkShares: NetworkShares.shared.hasProblems
         case .screenRecorder, .windowRecorder: recorder?.errorMessage != nil
         case .audioRecorder: AudioRecorder.shared.errorMessage != nil
         case .wireGuard: WireGuard.shared.errorMessage != nil
@@ -167,6 +178,10 @@ extension Tool {
             return AudioRecorder.shared.source.captionTitle
         case .eyedropper:
             return Eyedropper.shared.format.title
+        case .networkShares:
+            let shares = NetworkShares.shared.shares
+            if shares.isEmpty { return String(localized: "нет папок") }
+            return shares.count == 1 ? shares[0].displayName : String(localized: "папок: \(shares.count)")
         case .wireGuard:
             let model = WireGuard.shared
             guard case .ready = model.tools else { return String(localized: "установить") }
@@ -202,6 +217,11 @@ extension Tool {
             }
         case .eyedropper:
             return ""
+        case .networkShares:
+            let model = NetworkShares.shared
+            if model.isChecking { return String(localized: "проверка…") }
+            if model.hasProblems { return String(localized: "есть недоступные папки") }
+            return String(localized: "подключено \(model.mountedCount) из \(model.shares.count)")
         case .wireGuard:
             let model = WireGuard.shared
             switch model.phase {
@@ -227,6 +247,9 @@ extension Tool {
             return model.phase == .recording ? DurationFormat.countdown(model.elapsed ?? 0) : ""
         case .eyedropper:
             return ""
+        case .networkShares:
+            let model = NetworkShares.shared
+            return "\(model.mountedCount)/\(model.shares.count)"
         case .wireGuard:
             let model = WireGuard.shared
             return model.phase == .connected ? DurationFormat.countdown(model.elapsed ?? 0) : ""
@@ -242,6 +265,7 @@ extension Tool {
         case .windowRecorder: ScreenRecorder.window.start(mode: .window)
         case .audioRecorder: AudioRecorder.shared.start()
         case .eyedropper: Eyedropper.shared.pick()
+        case .networkShares: NetworkShares.shared.setEnabled(true)
         case .wireGuard:
             if let name = WireGuard.shared.defaultProfile { WireGuard.shared.connect(name) }
         }
@@ -254,12 +278,13 @@ extension Tool {
         case .screenRecorder, .windowRecorder: recorder?.stop()
         case .audioRecorder: AudioRecorder.shared.stop()
         case .eyedropper: break
+        case .networkShares: NetworkShares.shared.setEnabled(false)
         case .wireGuard: WireGuard.shared.disconnect()
         }
     }
 
     /// Есть ли у плитки варианты, которые можно листать колесом.
-    var canCycle: Bool { self != .windowRecorder }
+    var canCycle: Bool { self != .windowRecorder && self != .networkShares }
 
     /// Меняет вариант «по клику» на следующий (`+1`) или предыдущий (`-1`), ничего не запуская.
     func cycleOption(_ step: Int) {
@@ -289,7 +314,7 @@ extension Tool {
         case .screenRecorder:
             let model = ScreenRecorder.screen
             model.mode = Self.wrapped(after: model.mode, in: CaptureMode.screenModes, step: step) ?? model.mode
-        case .windowRecorder:
+        case .windowRecorder, .networkShares:
             break
         case .audioRecorder:
             let model = AudioRecorder.shared

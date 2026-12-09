@@ -30,6 +30,7 @@
 | 🪟 | **Window Recording** | Records a single window or a whole app (picked with the macOS system picker), with the same options. |
 | 🎙 | **Audio Recording** | Records system audio, the microphone, or both (mixed into one track) to AAC `.m4a`. |
 | 💧 | **Color Picker** | Picks a color anywhere on screen with the system magnifier and copies it as HEX, RGB, HSL or a SwiftUI `Color`. Keeps the last 12 colors. |
+| 🗂 | **Network Shares** | Keeps SMB/AFP/NFS shares mounted: checks every minute and after wake. If a server doesn’t answer ping, it can bring up a chosen WireGuard profile first. |
 | 🛡 | **WireGuard** | Imports WireGuard profiles (`.conf` or `.zip`) and brings tunnels up/down with `wg-quick`. Can be turned off in settings. |
 
 The UI is in English and Russian. It follows the system language; you can override it in settings ⚙︎ → *Language*.
@@ -42,6 +43,7 @@ The UI is in English and Russian. It follows the system language; you can overri
 - **Running tools** move to the top as cards with the time left or elapsed, a ⋯ button (options) and a stop button. Prevent Sleep and Sleep Timer can be extended right there; WireGuard shows its speed and traffic.
 - Only one screen or window recording runs at a time.
 - **Prevent Sleep** options have three tabs: *Time*, *App* (stay awake until the chosen app quits) and *Charging* (stay awake until you unplug; shown only on Macs with a battery). *Turn off when battery is below 20%* applies to every mode on battery power.
+- **Network Shares:** add shares on the options side (`smb://server/share`, `server/share` or `\\server\share`). Network volumes that are already mounted but not in the list are offered as *+ name* chips — one click adds them. The tile is an on/off switch; while it is on, missing shares are mounted every minute, after wake and on *Check Now*. Passwords come from the keychain, so background mounts never show a dialog — if a share needs a password, click it once and save the password in the system prompt. For each share you can pick *If the server doesn’t respond → bring up WireGuard <profile>*: the server is checked with ICMP ping, and if it is silent the profile is connected first (only when no other tunnel is up; after a failed attempt it waits 10 minutes). Right-click a share to open it, unmount it, change the WireGuard action or delete it.
 - **Color Picker:** click the tile, then click anywhere on screen (Esc cancels). The color goes to the clipboard in the selected format and shows in the menu bar for two seconds. Click a recent color on the options side to copy it again.
 - **The menu bar icon** shows what's running: toolbox — nothing, cup — Prevent Sleep, moon — Sleep Timer, dot — recording. Next to it you see the time left (timers, in minutes) or the elapsed time (recordings). You can turn this off in settings ⚙︎.
 - **Area recording:** drag across the screen; Esc or right-click cancels.
@@ -98,7 +100,7 @@ make run
 | Microphone | first recording with the microphone | microphone capture |
 | Automation → System Events | first shutdown by Sleep Timer | `shut down` via AppleScript |
 
-Prevent Sleep, Color Picker, plus Sleep and Display in Sleep Timer, need no permissions.
+Prevent Sleep, Color Picker, Network Shares, plus Sleep and Display in Sleep Timer, need no permissions.
 
 > [!NOTE]
 > Builds are ad-hoc signed, so macOS may ask for screen recording access again after an update or
