@@ -18,16 +18,16 @@ struct WireGuardOptions: View {
                 profileList
             case .noTools(let brew):
                 InstallHint(
-                    text: "Для VPN нужен wireguard-tools из Homebrew.",
-                    button: "Установить через Homebrew",
+                    text: String(localized: "Для VPN нужен wireguard-tools из Homebrew."),
+                    button: String(localized: "Установить через Homebrew"),
                     tint: tint,
                     action: { WgQuick.installTools(brew: brew) },
                     recheck: model.refresh
                 )
             case .noBrew:
                 InstallHint(
-                    text: "Для VPN нужен wireguard-tools, а он ставится через Homebrew. Установите Homebrew, затем вернитесь сюда.",
-                    button: "Установить Homebrew",
+                    text: String(localized: "Для VPN нужен wireguard-tools, а он ставится через Homebrew. Установите Homebrew, затем вернитесь сюда."),
+                    button: String(localized: "Установить Homebrew"),
                     tint: tint,
                     action: WgQuick.openHomebrewSite,
                     recheck: model.refresh
@@ -64,8 +64,8 @@ struct WireGuardOptions: View {
 
         if model.helper == .outdated {
             PasswordlessOffer(
-                text: "Помощник для подключения без пароля устарел.",
-                button: "Обновить",
+                text: String(localized: "Помощник для подключения без пароля устарел."),
+                button: String(localized: "Обновить"),
                 tint: tint,
                 isBusy: model.isHelperBusy,
                 install: { Self.confirmInstallHelper() },
@@ -73,8 +73,8 @@ struct WireGuardOptions: View {
             )
         } else if model.helper == .notInstalled, !offerDismissed, !model.profiles.isEmpty {
             PasswordlessOffer(
-                text: "Пароль администратора спрашивается при каждом подключении.",
-                button: "Не спрашивать",
+                text: String(localized: "Пароль администратора спрашивается при каждом подключении."),
+                button: String(localized: "Не спрашивать"),
                 tint: tint,
                 isBusy: model.isHelperBusy,
                 install: { Self.confirmInstallHelper() },
@@ -120,7 +120,7 @@ struct WireGuardOptions: View {
         MenuBarPanel.dismiss()
         NSApp.activate()
         let panel = NSOpenPanel()
-        panel.title = "Импорт профилей WireGuard"
+        panel.title = String(localized: "Импорт профилей WireGuard")
         panel.allowsMultipleSelection = true
         panel.canChooseDirectories = false
         panel.allowedContentTypes = [UTType(filenameExtension: "conf"), .zip].compactMap { $0 }
@@ -133,8 +133,8 @@ struct WireGuardOptions: View {
         MenuBarPanel.dismiss()
         NSApp.activate()
         let alert = NSAlert()
-        alert.messageText = "Подключать WireGuard без пароля?"
-        alert.informativeText = """
+        alert.messageText = String(localized: "Подключать WireGuard без пароля?")
+        alert.informativeText = String(localized: """
         Mac Toolbox один раз попросит пароль и установит:
         • копию wireguard-tools в каталог, принадлежащий root;
         • небольшую обёртку и правило sudoers, разрешающее запускать без пароля только её.
@@ -142,9 +142,9 @@ struct WireGuardOptions: View {
         Без пароля подключаются только профили из Mac Toolbox и только без команд PreUp/PostUp/PreDown/PostDown — для них пароль по-прежнему нужен. Любая программа, запущенная от вашего имени, сможет поднять или опустить такой туннель.
 
         После обновления wireguard-tools через Homebrew помощник продолжит работать со старой копией; обновить её можно, выключив и снова включив этот режим в настройках.
-        """
-        alert.addButton(withTitle: "Установить")
-        alert.addButton(withTitle: "Отмена")
+        """)
+        alert.addButton(withTitle: String(localized: "Установить"))
+        alert.addButton(withTitle: String(localized: "Отмена"))
         if alert.runModal() == .alertFirstButtonReturn {
             WireGuard.shared.installHelper()
         }
@@ -154,11 +154,11 @@ struct WireGuardOptions: View {
         MenuBarPanel.dismiss()
         NSApp.activate()
         let alert = NSAlert()
-        alert.messageText = "Удалить профиль «\(name)»?"
-        alert.informativeText = "Файл конфигурации будет удалён без возможности восстановления."
+        alert.messageText = String(localized: "Удалить профиль «\(name)»?")
+        alert.informativeText = String(localized: "Файл конфигурации будет удалён без возможности восстановления.")
         alert.alertStyle = .warning
-        alert.addButton(withTitle: "Удалить").hasDestructiveAction = true
-        alert.addButton(withTitle: "Отмена")
+        alert.addButton(withTitle: String(localized: "Удалить")).hasDestructiveAction = true
+        alert.addButton(withTitle: String(localized: "Отмена"))
         if alert.runModal() == .alertFirstButtonReturn {
             model.delete(name)
         }
@@ -206,17 +206,17 @@ private struct ConnectionStats: View {
     var body: some View {
         Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 4) {
             if let traffic = model.traffic {
-                row("↓ Получено", "\(ByteFormat.bytes(traffic.received)) · \(ByteFormat.rate(traffic.receiveRate))")
-                row("↑ Отправлено", "\(ByteFormat.bytes(traffic.sent)) · \(ByteFormat.rate(traffic.sendRate))")
+                row(String(localized: "↓ Получено"), "\(ByteFormat.bytes(traffic.received)) · \(ByteFormat.rate(traffic.receiveRate))")
+                row(String(localized: "↑ Отправлено"), "\(ByteFormat.bytes(traffic.sent)) · \(ByteFormat.rate(traffic.sendRate))")
             }
             if let stats = model.peerStats {
-                row("Рукопожатие", stats.latestHandshake.map { Self.ago($0, now: model.now) } ?? "ещё не было")
+                row(String(localized: "Рукопожатие"), stats.latestHandshake.map { Self.ago($0, now: model.now) } ?? String(localized: "ещё не было"))
             }
             if let server = model.peerStats?.endpoint ?? model.activeProfileInfo?.endpoint {
-                row("Сервер", server)
+                row(String(localized: "Сервер"), server)
             }
             let address = (model.activeProfileInfo?.addresses ?? []).joined(separator: ", ")
-            row("Интерфейс", [model.interface, address.isEmpty ? nil : address].compactMap { $0 }.joined(separator: " · "))
+            row(String(localized: "Интерфейс"), [model.interface, address.isEmpty ? nil : address].compactMap { $0 }.joined(separator: " · "))
         }
         .monospacedDigit()
     }
@@ -234,9 +234,9 @@ private struct ConnectionStats: View {
     private static func ago(_ date: Date, now: Date) -> String {
         let seconds = max(0, Int(now.timeIntervalSince(date)))
         switch seconds {
-        case ..<60: return "\(seconds) с назад"
-        case ..<3600: return "\(seconds / 60) мин назад"
-        default: return "\(seconds / 3600) ч назад"
+        case ..<60: return String(localized: "\(seconds) с назад")
+        case ..<3600: return String(localized: "\(seconds / 60) мин назад")
+        default: return String(localized: "\(seconds / 3600) ч назад")
         }
     }
 }

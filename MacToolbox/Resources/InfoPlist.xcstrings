@@ -1,0 +1,40 @@
+{
+  "sourceLanguage": "ru",
+  "strings": {
+    "NSAppleEventsUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac Toolbox uses System Events to shut down your Mac with the sleep timer."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac Toolbox использует System Events, чтобы выключить Mac по таймеру сна."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac Toolbox records the microphone when you include it in a screen or audio recording."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac Toolbox записывает микрофон, если вы включили его в записи экрана или звука."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

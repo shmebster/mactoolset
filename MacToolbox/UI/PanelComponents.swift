@@ -190,7 +190,7 @@ struct LaunchTile: View {
             SVGImage(tool.icon, size: 20)
             Text(tool.shortTitle)
                 .font(.system(size: 11, weight: .semibold))
-            Text(tool.hasError ? "ошибка" : tool.lastCaption)
+            Text(tool.hasError ? String(localized: "ошибка") : tool.lastCaption)
                 .font(.system(size: 10.5))
                 .foregroundStyle(tool.hasError ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
                 .lineLimit(1)
@@ -211,12 +211,12 @@ struct LaunchTile: View {
         .contentShape(shape)
         .modifier(TapOrHold(isPressing: $isPressing, onTap: tap, onHold: showOptions))
         .overlay(alignment: .topTrailing) {
-            MoreButton(help: "Варианты: \(tool.title)", action: showOptions)
+            MoreButton(help: String(localized: "Варианты: \(tool.title)"), action: showOptions)
                 .padding(3)
         }
         .onHover { isHovering = $0 }
         .modifier(ScrollStep(isEnabled: tool.canCycle) { tool.cycleOption($0) })
-        .help(blocked ? "Идёт другая запись" : "\(tool.startLabel): \(tool.lastCaption)")
+        .help(blocked ? String(localized: "Идёт другая запись") : "\(tool.startLabel): \(tool.lastCaption)")
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel("\(tool.title), \(tool.lastCaption)")
@@ -259,7 +259,7 @@ struct RunningRow: View {
                     .monospacedDigit()
                     .contentTransition(.numericText())
 
-                MoreButton(filled: true, help: "Варианты: \(tool.title)", action: showOptions)
+                MoreButton(filled: true, help: String(localized: "Варианты: \(tool.title)"), action: showOptions)
 
                 Button(action: { tool.stop() }) {
                     RoundedRectangle(cornerRadius: 2.5, style: .continuous)
@@ -302,7 +302,7 @@ struct RunningRow: View {
                     Spacer(minLength: 0)
                 }
             }
-        case .screenRecorder, .windowRecorder, .audioRecorder:
+        case .screenRecorder, .windowRecorder, .audioRecorder, .eyedropper:
             EmptyView()
         }
     }

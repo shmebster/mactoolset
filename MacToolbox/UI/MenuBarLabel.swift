@@ -1,13 +1,15 @@
 import SwiftUI
 
 /// Иконка в меню-баре: отражает активный инструмент и (опционально) показывает отсчёт.
-/// Приоритет: идущая запись, затем таймер сна (ведёт к действию), затем «Не засыпать»,
-/// затем поднятый туннель WireGuard (без текста — это не отсчёт).
+/// Пару секунд после пипетки показывает скопированный цвет. Дальше приоритет: идущая запись,
+/// затем таймер сна (ведёт к действию), затем «Не засыпать», затем поднятый туннель WireGuard
+/// (без текста — это не отсчёт).
 struct MenuBarLabel: View {
     private let preventSleep = PreventSleep.shared
     private let sleepTimer = SleepTimer.shared
     private let audioRecorder = AudioRecorder.shared
     private let wireGuard = WireGuard.shared
+    private let eyedropper = Eyedropper.shared
     @AppStorage("ui.showCountdown") private var showCountdown = true
 
     var body: some View {
@@ -23,6 +25,9 @@ struct MenuBarLabel: View {
 
     /// Записи показывают секунды, таймеры — только минуты (обновляются раз в минуту).
     private var state: (String, String?) {
+        if let copied = eyedropper.justCopied {
+            return ("eyedropper", copied.hex)
+        }
         if let recorder = ScreenRecorder.all.first(where: { $0.phase == .recording }) {
             return ("record", recorder.elapsed.map(DurationFormat.countdown))
         }

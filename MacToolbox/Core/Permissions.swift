@@ -33,9 +33,9 @@ enum CaptureError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .microphoneDenied: "Нет доступа к микрофону"
-        case .noDisplay: "Не найден дисплей для записи"
-        case .nothingRecorded: "Звук не был записан"
+        case .microphoneDenied: String(localized: "Нет доступа к микрофону")
+        case .noDisplay: String(localized: "Не найден дисплей для записи")
+        case .nothingRecorded: String(localized: "Звук не был записан")
         }
     }
 }

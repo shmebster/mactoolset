@@ -13,12 +13,15 @@ MacToolbox/
 │   ├── DurationFormat.swift     «1 ч 30 мин», «1:23:45», подписи чипов
 │   ├── Recordings.swift         папки и имена файлов записей
 │   ├── Permissions.swift        микрофон, ссылки в Системные настройки, ошибки
+│   ├── PowerSource.swift        питание и заряд (IOKit.ps), уведомления об их смене
+│   ├── AppLanguage.swift        выбор языка интерфейса и перезапуск
 │   └── LaunchAtLogin.swift      SMAppService
 ├── Tools/
-│   ├── PreventSleep/            IOPMAssertion
+│   ├── PreventSleep/            IOPMAssertion; на время, пока открыто приложение, пока на зарядке
 │   ├── SleepTimer/              pmset / AppleScript
 │   ├── ScreenRecorder/          «Запись экрана» и «Запись окна»: SCStream + SCRecordingOutput
 │   ├── AudioRecorder/           SCStream (audio-only) → .caf → сведение в .m4a
+│   ├── Eyedropper/              NSColorSampler → буфер обмена в HEX/RGB/HSL/SwiftUI
 │   └── WireGuard/               профили, импорт .conf/.zip, wg-quick от root
 ├── UI/
 │   ├── RootView.swift           лицевая сторона, переворот панели, меню настроек
@@ -31,6 +34,8 @@ MacToolbox/
 │   └── SVGIcon.swift            загрузка SVG-иконок
 └── Resources/
     ├── Icons/*.svg              иконки интерфейса (template, 24×24)
+    ├── Localizable.xcstrings    английские переводы строк интерфейса
+    ├── InfoPlist.xcstrings      переводы запросов доступа (микрофон, System Events)
     └── AppIcon.icon/            иконка приложения в формате Icon Composer
 ```
 
@@ -83,7 +88,29 @@ MacToolbox/
 4. Добавьте case в `Tool` и заполните его свойства; подключите options view в
    `ToolBackView.options`. Если у инструмента есть состояние, которое стоит показывать
    в меню-баре, — добавьте его в `MenuBarLabel.state`.
-5. `make run` — XcodeGen сам подхватит новые файлы.
+5. Добавьте переводы новых строк в `Localizable.xcstrings` (см. «Локализация»); `make strings`
+   покажет, каких не хватает.
+6. `make run` — XcodeGen сам подхватит новые файлы.
+
+## Локализация
+
+Исходный язык строк — русский: ключи в коде русские, английский — перевод в
+`Resources/Localizable.xcstrings` (`sourceLanguage: ru`, `developmentLanguage: ru` в
+`project.yml`). При этом `CFBundleDevelopmentRegion` — `en`: если ни русского, ни английского
+нет среди языков пользователя, macOS берёт английский.
+
+- В SwiftUI строковый литерал в `Text`, `Button`, `Toggle`, `.help` уже `LocalizedStringKey`.
+  Везде, где получается обычный `String` (свойства `Tool`, ошибки, заголовки `NSAlert`,
+  тернарные выражения), нужен `String(localized:)`.
+- Интерполяция становится частью ключа: `String(localized: "пока \(name)")` → `пока %@`,
+  целые — `%lld`, знак процента — `%%`.
+- Если одно русское слово значит разное (плитка «Экран» и действие таймера «Экран»), у одного
+  из них ключ-идентификатор: `String(localized: "tile.screen", defaultValue: "Экран")`.
+- Компилятор (`SWIFT_EMIT_LOC_STRINGS`) складывает найденные строки в `*.stringsdata`;
+  `scripts/check-strings.py` (`make strings`) сверяет их с каталогом. Сборка из Xcode сама
+  добавляет новые ключи в каталог, `xcodebuild` — нет.
+- Выбор языка в настройках пишет `AppleLanguages` в домен приложения и перезапускает его.
+- Скрипты помощника WireGuard (`WireGuardHelper.swift`) выполняются в shell и не переведены.
 
 ## Иконки
 
@@ -105,10 +132,25 @@ MacToolbox/
 `PreventUserIdleSystemSleep` (экран может погаснуть, система — нет). Если поменять опцию
 во время работы, assertion пересоздаётся.
 
+Кроме времени есть два режима, которые выключаются сами:
+- **пока открыто приложение** — запоминается bundle ID; `NSWorkspace.didTerminateApplication`
+  проверяет, остался ли запущенный экземпляр;
+- **пока на зарядке** — `PowerMonitor` (`IOPSNotificationCreateRunLoopSource` в главном
+  run loop) сообщает о смене источника питания. Режим показывается только у Mac с батареей.
+
+`PowerMonitor` работает всё время жизни приложения: оборот показывает текущее питание, а
+«Выключить при заряде ниже 20%» срабатывает в любом режиме, когда Mac на батарее. Причина
+самостоятельной остановки (`lastStopReason`) видна на обороте.
+
 ### Таймер сна
 Дедлайн хранится как `Date`, а `Ticker` раз в секунду сверяет его с текущим временем,
 поэтому отсчёт остаётся точным даже после пробуждения или «заморозки» процесса. Действия:
 `pmset sleepnow`, `pmset displaysleepnow` и `tell application "System Events" to shut down`.
+
+### Пипетка
+`NSColorSampler` показывает системную лупу и не требует разрешения на запись экрана. Перед
+этим панель закрывается. Цвет переводится в sRGB и копируется в выбранном формате; история
+(12 цветов) хранится в `UserDefaults` как HEX. `justCopied` пару секунд держит цвет в меню-баре.
 
 ### Тикер и App Nap
 Фоновое приложение без окон macOS быстро отправляет в App Nap, и таймеры начинают

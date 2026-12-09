@@ -3,17 +3,18 @@ import SwiftUI
 /// Инструмент глазами панели: как его показать плиткой или строкой и как запустить.
 /// Состояние и настройки живут в моделях (`PreventSleep.shared` и т.д.), здесь только адаптер.
 enum Tool: String, CaseIterable, Identifiable {
-    case preventSleep, sleepTimer, screenRecorder, windowRecorder, audioRecorder, wireGuard
+    case preventSleep, sleepTimer, screenRecorder, windowRecorder, audioRecorder, eyedropper, wireGuard
 
     var id: Self { self }
 
     var title: String {
         switch self {
-        case .preventSleep: "Не засыпать"
-        case .sleepTimer: "Таймер сна"
-        case .screenRecorder: "Запись экрана"
-        case .windowRecorder: "Запись окна"
-        case .audioRecorder: "Запись звука"
+        case .preventSleep: String(localized: "Не засыпать")
+        case .sleepTimer: String(localized: "Таймер сна")
+        case .screenRecorder: String(localized: "Запись экрана")
+        case .windowRecorder: String(localized: "Запись окна")
+        case .audioRecorder: String(localized: "Запись звука")
+        case .eyedropper: String(localized: "Пипетка")
         case .wireGuard: "WireGuard"
         }
     }
@@ -21,9 +22,9 @@ enum Tool: String, CaseIterable, Identifiable {
     /// Короткое имя для плитки.
     var shortTitle: String {
         switch self {
-        case .screenRecorder: "Экран"
-        case .windowRecorder: "Окно"
-        case .audioRecorder: "Звук"
+        case .screenRecorder: String(localized: "tile.screen", defaultValue: "Экран")
+        case .windowRecorder: String(localized: "Окно")
+        case .audioRecorder: String(localized: "Звук")
         default: title
         }
     }
@@ -35,6 +36,7 @@ enum Tool: String, CaseIterable, Identifiable {
         case .screenRecorder: "screen-record"
         case .windowRecorder: "window-record"
         case .audioRecorder: "audio-record"
+        case .eyedropper: "eyedropper"
         case .wireGuard: "wireguard"
         }
     }
@@ -46,25 +48,28 @@ enum Tool: String, CaseIterable, Identifiable {
         case .screenRecorder: .red
         case .windowRecorder: .blue
         case .audioRecorder: .pink
+        case .eyedropper: .purple
         case .wireGuard: .teal
         }
     }
 
     var startLabel: String {
         switch self {
-        case .preventSleep: "Включить"
-        case .sleepTimer: "Запустить"
-        case .screenRecorder, .windowRecorder, .audioRecorder: "Записать"
-        case .wireGuard: "Подключить"
+        case .preventSleep: String(localized: "Включить")
+        case .sleepTimer: String(localized: "Запустить")
+        case .screenRecorder, .windowRecorder, .audioRecorder: String(localized: "Записать")
+        case .eyedropper: String(localized: "Взять цвет")
+        case .wireGuard: String(localized: "Подключить")
         }
     }
 
     var stopLabel: String {
         switch self {
-        case .preventSleep: "Выключить"
-        case .sleepTimer: "Отменить"
-        case .screenRecorder, .windowRecorder, .audioRecorder: "Остановить"
-        case .wireGuard: "Отключить"
+        case .preventSleep: String(localized: "Выключить")
+        case .sleepTimer: String(localized: "Отменить")
+        case .screenRecorder, .windowRecorder, .audioRecorder: String(localized: "Остановить")
+        case .eyedropper: String(localized: "Отмена")
+        case .wireGuard: String(localized: "Отключить")
         }
     }
 }
@@ -99,13 +104,16 @@ extension Tool {
         case .sleepTimer: SleepTimer.shared.isActive
         case .screenRecorder, .windowRecorder: recorder?.isActive ?? false
         case .audioRecorder: AudioRecorder.shared.isActive
+        case .eyedropper: false
         case .wireGuard: WireGuard.shared.phase != .idle
         }
     }
 
     var availability: Availability {
         switch self {
-        case .preventSleep, .sleepTimer, .audioRecorder:
+        case .preventSleep:
+            return PreventSleep.shared.startBlocker == nil ? .ready : .needsSetup
+        case .sleepTimer, .audioRecorder, .eyedropper:
             return .ready
         case .screenRecorder, .windowRecorder:
             return recorder?.isBlocked == true ? .blocked : .ready
@@ -116,10 +124,19 @@ extension Tool {
         }
     }
 
+    /// Почему запустить нельзя — подзаголовок оборота при `needsSetup`.
+    var setupHint: String {
+        switch self {
+        case .preventSleep: PreventSleep.shared.startBlocker ?? String(localized: "нужна настройка")
+        default: String(localized: "нужна настройка")
+        }
+    }
+
     /// Можно ли сейчас остановить (запись сохраняется, туннель в процессе подключения — нельзя).
     var canStop: Bool {
         switch self {
         case .preventSleep, .sleepTimer: true
+        case .eyedropper: false
         case .screenRecorder, .windowRecorder: recorder?.phase == .recording
         case .audioRecorder: AudioRecorder.shared.phase == .recording
         case .wireGuard: WireGuard.shared.phase == .connected
@@ -128,7 +145,7 @@ extension Tool {
 
     var hasError: Bool {
         switch self {
-        case .preventSleep, .sleepTimer: false
+        case .preventSleep, .sleepTimer, .eyedropper: false
         case .screenRecorder, .windowRecorder: recorder?.errorMessage != nil
         case .audioRecorder: AudioRecorder.shared.errorMessage != nil
         case .wireGuard: WireGuard.shared.errorMessage != nil
@@ -139,19 +156,21 @@ extension Tool {
     var lastCaption: String {
         switch self {
         case .preventSleep:
-            return DurationFormat.short(PreventSleep.shared.lastMinutes)
+            return PreventSleep.shared.lastCaption
         case .sleepTimer:
             return DurationFormat.short(SleepTimer.shared.lastMinutes)
         case .screenRecorder:
             return ScreenRecorder.screen.mode.title.lowercased()
         case .windowRecorder:
-            return "выбор окна"
+            return String(localized: "выбор окна")
         case .audioRecorder:
             return AudioRecorder.shared.source.captionTitle
+        case .eyedropper:
+            return Eyedropper.shared.format.title
         case .wireGuard:
             let model = WireGuard.shared
-            guard case .ready = model.tools else { return "установить" }
-            return model.defaultProfile ?? "нет профилей"
+            guard case .ready = model.tools else { return String(localized: "установить") }
+            return model.defaultProfile ?? String(localized: "нет профилей")
         }
     }
 
@@ -159,28 +178,35 @@ extension Tool {
     var runningSubtitle: String {
         switch self {
         case .preventSleep:
-            return PreventSleep.shared.keepDisplayOn ? "экран не гаснет" : "экран может погаснуть"
+            let model = PreventSleep.shared
+            switch model.activeMode {
+            case .app: return String(localized: "пока открыт \(model.watchedApp?.name ?? String(localized: "приложение"))")
+            case .power: return String(localized: "пока подключена зарядка")
+            case .time, nil: return model.keepDisplayOn ? String(localized: "экран не гаснет") : String(localized: "экран может погаснуть")
+            }
         case .sleepTimer:
             switch SleepTimer.shared.action {
-            case .sleep: return "затем сон"
-            case .displayOff: return "затем погаснет экран"
-            case .shutdown: return "затем выключение"
+            case .sleep: return String(localized: "затем сон")
+            case .displayOff: return String(localized: "затем погаснет экран")
+            case .shutdown: return String(localized: "затем выключение")
             }
         case .screenRecorder, .windowRecorder:
             guard let recorder else { return "" }
             return Self.recordingSubtitle(recorder.phase == .recording, saving: recorder.phase == .saving) {
-                recorder.kind == .window ? "окно" : recorder.mode.title.lowercased()
+                recorder.kind == .window ? String(localized: "окно") : recorder.mode.title.lowercased()
             }
         case .audioRecorder:
             let model = AudioRecorder.shared
             return Self.recordingSubtitle(model.phase == .recording, saving: model.phase == .saving) {
                 model.source.captionTitle
             }
+        case .eyedropper:
+            return ""
         case .wireGuard:
             let model = WireGuard.shared
             switch model.phase {
-            case .connecting: return "подключение…"
-            case .disconnecting: return "отключение…"
+            case .connecting: return String(localized: "подключение…")
+            case .disconnecting: return String(localized: "отключение…")
             case .idle, .connected: return model.activeProfile ?? ""
             }
         }
@@ -199,6 +225,8 @@ extension Tool {
         case .audioRecorder:
             let model = AudioRecorder.shared
             return model.phase == .recording ? DurationFormat.countdown(model.elapsed ?? 0) : ""
+        case .eyedropper:
+            return ""
         case .wireGuard:
             let model = WireGuard.shared
             return model.phase == .connected ? DurationFormat.countdown(model.elapsed ?? 0) : ""
@@ -208,11 +236,12 @@ extension Tool {
     /// Запуск с последним вариантом.
     func start() {
         switch self {
-        case .preventSleep: PreventSleep.shared.start(minutes: PreventSleep.shared.lastMinutes)
+        case .preventSleep: PreventSleep.shared.startLast()
         case .sleepTimer: SleepTimer.shared.start(minutes: SleepTimer.shared.lastMinutes)
         case .screenRecorder: ScreenRecorder.screen.start(mode: ScreenRecorder.screen.mode)
         case .windowRecorder: ScreenRecorder.window.start(mode: .window)
         case .audioRecorder: AudioRecorder.shared.start()
+        case .eyedropper: Eyedropper.shared.pick()
         case .wireGuard:
             if let name = WireGuard.shared.defaultProfile { WireGuard.shared.connect(name) }
         }
@@ -224,6 +253,7 @@ extension Tool {
         case .sleepTimer: SleepTimer.shared.stop()
         case .screenRecorder, .windowRecorder: recorder?.stop()
         case .audioRecorder: AudioRecorder.shared.stop()
+        case .eyedropper: break
         case .wireGuard: WireGuard.shared.disconnect()
         }
     }
@@ -235,8 +265,24 @@ extension Tool {
     func cycleOption(_ step: Int) {
         switch self {
         case .preventSleep:
+            // Длительности по возрастанию, за «бессрочно» — «на зарядке» и «пока <приложение>».
             let model = PreventSleep.shared
-            model.lastMinutes = Self.neighbor(of: model.lastMinutes, in: PreventSleep.presets, step: step)
+            let extras = model.quickModes
+            if model.mode == .time {
+                if step > 0 && model.lastMinutes == 0, let first = extras.first {
+                    model.mode = first
+                } else {
+                    model.lastMinutes = Self.neighbor(of: model.lastMinutes, in: PreventSleep.presets, step: step)
+                }
+            } else {
+                let next = (extras.firstIndex(of: model.mode) ?? 0) + step
+                if next < 0 {
+                    model.mode = .time
+                    model.lastMinutes = 0
+                } else if next < extras.count {
+                    model.mode = extras[next]
+                }
+            }
         case .sleepTimer:
             let model = SleepTimer.shared
             model.lastMinutes = Self.neighbor(of: model.lastMinutes, in: SleepTimer.presets, step: step)
@@ -248,6 +294,9 @@ extension Tool {
         case .audioRecorder:
             let model = AudioRecorder.shared
             model.source = Self.wrapped(after: model.source, in: AudioSource.allCases, step: step) ?? model.source
+        case .eyedropper:
+            let model = Eyedropper.shared
+            model.format = Self.wrapped(after: model.format, in: Eyedropper.Format.allCases, step: step) ?? model.format
         case .wireGuard:
             let model = WireGuard.shared
             guard let current = model.defaultProfile else { return }
@@ -277,7 +326,7 @@ extension Tool {
 
     private static func recordingSubtitle(_ recording: Bool, saving: Bool, mode: () -> String) -> String {
         if recording { return mode() }
-        return saving ? "сохранение…" : "подготовка…"
+        return saving ? String(localized: "сохранение…") : String(localized: "подготовка…")
     }
 }
 
@@ -285,23 +334,23 @@ extension AudioSource {
     /// Подпись под плиткой и в строке записи.
     var captionTitle: String {
         switch self {
-        case .system: "система"
-        case .microphone: "микрофон"
-        case .both: "оба источника"
+        case .system: String(localized: "система")
+        case .microphone: String(localized: "микрофон")
+        case .both: String(localized: "оба источника")
         }
     }
 }
 
-/// Объёмы и скорости по-русски: «240 КБ», «1,2 МБ», «3,1 МБ/с».
+/// Объёмы и скорости на языке интерфейса: «240 КБ», «1,2 МБ», «3,1 МБ/с».
 enum ByteFormat {
-    private static let units = ["Б", "КБ", "МБ", "ГБ", "ТБ"]
+    private static let units = [String(localized: "Б"), String(localized: "КБ"), String(localized: "МБ"), String(localized: "ГБ"), String(localized: "ТБ")]
 
     static func bytes(_ value: UInt64) -> String {
         format(Double(value))
     }
 
     static func rate(_ value: Double) -> String {
-        "\(format(value))/с"
+        String(localized: "\(format(value))/с")
     }
 
     private static func format(_ value: Double) -> String {
@@ -314,7 +363,7 @@ enum ByteFormat {
         // Дробная часть только у мегабайтов и выше, пока число небольшое.
         let digits = unit >= 2 && amount < 100 ? 1 : 0
         let number = amount.formatted(
-            .number.precision(.fractionLength(digits)).locale(Locale(identifier: "ru_RU"))
+            .number.precision(.fractionLength(digits))
         )
         return "\(number) \(units[unit])"
     }

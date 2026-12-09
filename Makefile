@@ -1,6 +1,6 @@
 APP := build/Build/Products/Debug/MacToolbox.app
 
-.PHONY: project build run dmg clean
+.PHONY: project build run strings dmg clean
 
 project:
 	xcodegen generate --quiet
@@ -12,6 +12,10 @@ build: project
 run: build
 	-pkill -x MacToolbox
 	open $(APP)
+
+# Строки без английского перевода в MacToolbox/Resources/Localizable.xcstrings.
+strings: build
+	scripts/check-strings.py
 
 dmg:
 	scripts/package.sh $(or $(VERSION),0.0.0-local)

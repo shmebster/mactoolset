@@ -90,8 +90,8 @@ enum WireGuardError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .invalidConfig(let file): "«\(file)» — не конфиг WireGuard"
-        case .nothingToImport: "В архиве нет файлов .conf"
+        case .invalidConfig(let file): String(localized: "«\(file)» — не конфиг WireGuard")
+        case .nothingToImport: String(localized: "В архиве нет файлов .conf")
         case .commandFailed(let message): message
         }
     }

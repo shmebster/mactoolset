@@ -47,7 +47,7 @@ enum WgQuick {
         guard let utun = output.split(whereSeparator: \.isNewline).last.map(String.init),
               utun.hasPrefix("utun")
         else {
-            throw WireGuardError.commandFailed("wg-quick не вернул имя интерфейса")
+            throw WireGuardError.commandFailed(String(localized: "wg-quick не вернул имя интерфейса"))
         }
         return utun
     }
@@ -81,7 +81,7 @@ enum WgQuick {
         #!/bin/sh
         \(quote(brew)) install wireguard-tools
         echo
-        echo "Готово. Вернитесь в Mac Toolbox и нажмите «Проверить снова»."
+        echo \(quote(String(localized: "Готово. Вернитесь в Mac Toolbox и нажмите «Проверить снова».")))
 
         """
         do {
@@ -116,7 +116,7 @@ enum WgQuick {
     static func installHelper(prefix: String) async throws {
         let user = NSUserName()
         guard user.range(of: #"^[A-Za-z0-9._-]+$"#, options: .regularExpression) != nil else {
-            throw WireGuardError.commandFailed("Недопустимое имя пользователя: \(user)")
+            throw WireGuardError.commandFailed(String(localized: "Недопустимое имя пользователя: \(user)"))
         }
         _ = try await runAsRoot(WireGuardHelper.installScript(prefix: prefix, user: user))
     }
@@ -191,7 +191,7 @@ enum WgQuick {
     private static func lastLine(of text: String) -> String {
         let lines = text.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespaces) }
         let line = lines.last(where: { !$0.isEmpty }) ?? ""
-        return line.isEmpty || line.hasPrefix("[#]") ? "wg-quick завершился с ошибкой" : line
+        return line.isEmpty || line.hasPrefix("[#]") ? String(localized: "wg-quick завершился с ошибкой") : line
     }
 
     static func quote(_ s: String) -> String {

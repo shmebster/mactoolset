@@ -8,9 +8,9 @@ enum AudioSource: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .system: "Система"
-        case .microphone: "Микрофон"
-        case .both: "Оба"
+        case .system: String(localized: "Система")
+        case .microphone: String(localized: "Микрофон")
+        case .both: String(localized: "Оба")
         }
     }
 

@@ -12,9 +12,9 @@ enum CaptureMode: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .display: "Весь экран"
-        case .window: "Окно"
-        case .area: "Область"
+        case .display: String(localized: "Весь экран")
+        case .window: String(localized: "Окно")
+        case .area: String(localized: "Область")
         }
     }
 }
@@ -124,7 +124,7 @@ final class ScreenRecorder {
                 return
             }
 
-            let url = Recordings.newVideoURL(prefix: kind == .window ? "Запись окна" : "Запись экрана")
+            let url = Recordings.newVideoURL(prefix: kind == .window ? String(localized: "Запись окна") : String(localized: "Запись экрана"))
             let session = try ScreenCaptureSession(
                 filter: target.filter,
                 configuration: configuration(for: target),

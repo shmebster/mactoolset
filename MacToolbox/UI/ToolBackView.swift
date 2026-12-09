@@ -60,12 +60,12 @@ struct ToolBackView: View {
     }
 
     private var subtitle: String {
-        if tool.isRunning { return "работает · \(tool.runningSubtitle)" }
-        if tool.hasError { return "ошибка — подробности ниже" }
+        if tool.isRunning { return String(localized: "работает · \(tool.runningSubtitle)") }
+        if tool.hasError { return String(localized: "ошибка — подробности ниже") }
         switch tool.availability {
-        case .needsSetup: return "нужна настройка"
-        case .blocked: return "идёт другая запись"
-        case .ready: return "по клику: \(tool.lastCaption)"
+        case .needsSetup: return tool.setupHint
+        case .blocked: return String(localized: "идёт другая запись")
+        case .ready: return String(localized: "по клику: \(tool.lastCaption)")
         }
     }
 
@@ -77,6 +77,7 @@ struct ToolBackView: View {
         case .screenRecorder: ScreenRecorderOptions()
         case .windowRecorder: WindowRecorderOptions()
         case .audioRecorder: AudioRecorderOptions(done: close)
+        case .eyedropper: EyedropperOptions()
         case .wireGuard: WireGuardOptions(done: close)
         }
     }

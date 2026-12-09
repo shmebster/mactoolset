@@ -4,6 +4,7 @@ options:
   deploymentTarget:
     macOS: "15.0"
   createIntermediateGroups: true
+  developmentLanguage: ru
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -12,6 +13,8 @@ settings:
     CODE_SIGN_IDENTITY: "-"
     CODE_SIGN_STYLE: Manual
     ENABLE_HARDENED_RUNTIME: NO
+    SWIFT_EMIT_LOC_STRINGS: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
     DEAD_CODE_STRIPPING: YES
 targets:
   MacToolbox:
@@ -28,6 +31,8 @@ targets:
       path: MacToolbox/Info.plist
       properties:
         CFBundleDisplayName: Mac Toolbox
+        # Строки в коде русские, но без подходящего языка (немецкий, французский…) лучше английский.
+        CFBundleDevelopmentRegion: en
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSUIElement: true

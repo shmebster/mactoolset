@@ -24,14 +24,15 @@
 
 | | Tool | What it does |
 |---|---|---|
-| ☕ | **Prevent Sleep** | Keeps your Mac (and optionally the display) awake for 15 min … 8 h, indefinitely, or a custom duration. |
+| ☕ | **Prevent Sleep** | Keeps your Mac (and optionally the display) awake for 15 min … 8 h, indefinitely, a custom duration, while a chosen app is open, or while the charger is connected. Can turn itself off when the battery runs low. |
 | 🌙 | **Sleep Timer** | Puts the Mac to sleep, turns off the display, or shuts down after a set time. Extend a running timer by +5/15/30 min. |
 | 🖥 | **Screen Recording** | Records the full screen or a selected area to HEVC `.mov`, with system audio, microphone, cursor and click highlighting. |
 | 🪟 | **Window Recording** | Records a single window or a whole app (picked with the macOS system picker), with the same options. |
 | 🎙 | **Audio Recording** | Records system audio, the microphone, or both (mixed into one track) to AAC `.m4a`. |
+| 💧 | **Color Picker** | Picks a color anywhere on screen with the system magnifier and copies it as HEX, RGB, HSL or a SwiftUI `Color`. Keeps the last 12 colors. |
 | 🛡 | **WireGuard** | Imports WireGuard profiles (`.conf` or `.zip`) and brings tunnels up/down with `wg-quick`. Can be turned off in settings. |
 
-The UI is currently in Russian.
+The UI is in English and Russian. It follows the system language; you can override it in settings ⚙︎ → *Language*.
 
 ### Usage
 
@@ -40,6 +41,8 @@ The UI is currently in Russian.
 - **Scroll over a tile** (mouse wheel or trackpad) to step its default option to the previous or next one — duration, recording mode, audio source, VPN profile — without starting anything.
 - **Running tools** move to the top as cards with the time left or elapsed, a ⋯ button (options) and a stop button. Prevent Sleep and Sleep Timer can be extended right there; WireGuard shows its speed and traffic.
 - Only one screen or window recording runs at a time.
+- **Prevent Sleep** options have three tabs: *Time*, *App* (stay awake until the chosen app quits) and *Charging* (stay awake until you unplug; shown only on Macs with a battery). *Turn off when battery is below 20%* applies to every mode on battery power.
+- **Color Picker:** click the tile, then click anywhere on screen (Esc cancels). The color goes to the clipboard in the selected format and shows in the menu bar for two seconds. Click a recent color on the options side to copy it again.
 - **The menu bar icon** shows what's running: toolbox — nothing, cup — Prevent Sleep, moon — Sleep Timer, dot — recording. Next to it you see the time left (timers, in minutes) or the elapsed time (recordings). You can turn this off in settings ⚙︎.
 - **Area recording:** drag across the screen; Esc or right-click cancels.
 - **Window recording:** the macOS picker opens — click the window you want.
@@ -80,6 +83,7 @@ make run
 |---|---|
 | `make run` | generates the project, builds Debug and relaunches the app |
 | `make build` | build only (output in `build/Build/Products/Debug/MacToolbox.app`) |
+| `make strings` | builds and lists strings that have no English translation in `Localizable.xcstrings` |
 | `make project` | only generates `MacToolbox.xcodeproj` for working in Xcode |
 | `make dmg VERSION=0.2.0` | universal Release build, DMG and ZIP in `dist/` (same as CI) |
 | `make clean` | removes `build/`, `dist/` and the generated project |
@@ -94,7 +98,7 @@ make run
 | Microphone | first recording with the microphone | microphone capture |
 | Automation → System Events | first shutdown by Sleep Timer | `shut down` via AppleScript |
 
-Prevent Sleep, plus Sleep and Display in Sleep Timer, need no permissions.
+Prevent Sleep, Color Picker, plus Sleep and Display in Sleep Timer, need no permissions.
 
 > [!NOTE]
 > Builds are ad-hoc signed, so macOS may ask for screen recording access again after an update or

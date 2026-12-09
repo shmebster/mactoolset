@@ -3,12 +3,12 @@ import Foundation
 /// Длительности хранятся в минутах; 0 означает «бессрочно».
 enum DurationFormat {
     static func short(_ minutes: Int) -> String {
-        if minutes == 0 { return "бессрочно" }
+        if minutes == 0 { return String(localized: "бессрочно") }
         let h = minutes / 60, m = minutes % 60
         switch (h, m) {
-        case (0, _): return "\(m) мин"
-        case (_, 0): return "\(h) ч"
-        default: return "\(h) ч \(m) мин"
+        case (0, _): return String(localized: "\(m) мин")
+        case (_, 0): return String(localized: "\(h) ч")
+        default: return String(localized: "\(h) ч \(m) мин")
         }
     }
 
@@ -16,7 +16,7 @@ enum DurationFormat {
     static func chip(_ minutes: Int) -> String {
         if minutes == 0 { return "∞" }
         let h = minutes / 60, m = minutes % 60
-        if h > 0 && m == 30 { return "\(h),5 ч" }
+        if h > 0 && m == 30 { return String(localized: "\(h),5 ч") }
         return short(minutes)
     }
 
@@ -24,9 +24,9 @@ enum DurationFormat {
     static func compact(minutes: Int) -> String {
         let h = minutes / 60, m = minutes % 60
         switch (h, m) {
-        case (0, _): return "\(m)м"
-        case (_, 0): return "\(h)ч"
-        default: return "\(h)ч \(m)м"
+        case (0, _): return String(localized: "\(m)м")
+        case (_, 0): return String(localized: "\(h)ч")
+        default: return String(localized: "\(h)ч \(m)м")
         }
     }
 

@@ -8,17 +8,17 @@ enum SleepAction: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .sleep: "Сон"
-        case .displayOff: "Экран"
-        case .shutdown: "Выключить"
+        case .sleep: String(localized: "Сон")
+        case .displayOff: String(localized: "Экран")
+        case .shutdown: String(localized: "Выключить")
         }
     }
 
     var countdownPrefix: String {
         switch self {
-        case .sleep: "Сон через"
-        case .displayOff: "Экран погаснет через"
-        case .shutdown: "Выключение через"
+        case .sleep: String(localized: "Сон через")
+        case .displayOff: String(localized: "Экран погаснет через")
+        case .shutdown: String(localized: "Выключение через")
         }
     }
 

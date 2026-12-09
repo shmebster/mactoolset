@@ -10,7 +10,7 @@ enum Recordings {
     }
 
     static func newAudioURL() -> URL {
-        audioFolder.appendingPathComponent("Запись звука \(timestamp()).m4a")
+        audioFolder.appendingPathComponent(String(localized: "Запись звука \(timestamp()).m4a"))
     }
 
     @MainActor
@@ -27,7 +27,7 @@ enum Recordings {
 
     private static func timestamp() -> String {
         let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd 'в' HH.mm.ss"
+        formatter.dateFormat = String(localized: "yyyy-MM-dd 'в' HH.mm.ss")
         return formatter.string(from: Date())
     }
 }

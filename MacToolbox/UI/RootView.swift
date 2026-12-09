@@ -87,7 +87,7 @@ private struct FrontView: View {
             .padding(.horizontal, 2)
 
             if !running.isEmpty {
-                SectionCaption("Сейчас работает")
+                SectionCaption(String(localized: "Сейчас работает"))
                     .padding(.horizontal, 2)
                 VStack(spacing: 6) {
                     ForEach(running) { tool in
@@ -98,7 +98,7 @@ private struct FrontView: View {
 
             if !idle.isEmpty {
                 if !running.isEmpty {
-                    SectionCaption("Запустить")
+                    SectionCaption(String(localized: "Запустить"))
                         .padding(.horizontal, 2)
                         .padding(.top, 4)
                 }
@@ -138,6 +138,9 @@ private struct SettingsMenu: View {
                     set: { $0 ? WireGuardOptions.confirmInstallHelper() : WireGuard.shared.uninstallHelper() }
                 ))
                 .disabled(WireGuard.shared.isHelperBusy)
+            }
+            Picker("Язык", selection: Binding(get: { AppLanguage.current }, set: AppLanguage.apply)) {
+                ForEach(AppLanguage.allCases) { Text($0.title).tag($0) }
             }
             Button("Открыть папку видеозаписей") { NSWorkspace.shared.open(Recordings.videoFolder) }
             Button("Открыть папку аудиозаписей") { NSWorkspace.shared.open(Recordings.audioFolder) }
